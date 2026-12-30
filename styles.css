@@ -827,6 +827,64 @@ kbd {
   color: var(--text-muted);
 }
 
+.share-panel {
+  margin: 10px 22px 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.share-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+
+.share-grid {
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+.share-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn--whatsapp {
+  background: #25d366;
+  color: #0b2213;
+  text-decoration: none;
+}
+
+.btn--whatsapp:hover {
+  filter: brightness(1.06);
+}
+
+.btn--email {
+  background: #3b82f6;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn--email:hover {
+  filter: brightness(1.08);
+}
+
 .missed-card-panel {
   margin: 10px 22px;
   padding: 12px 14px;

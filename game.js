@@ -43,6 +43,11 @@
   const elGoBest = document.getElementById("go-best");
   const elGoRankTitle = document.getElementById("go-rank-title");
   const elGoRankSub = document.getElementById("go-rank-sub");
+  const elGoShareGrid = document.getElementById("go-share-grid");
+  const elBtnShareWhatsapp = document.getElementById("btn-share-whatsapp");
+  const elBtnShareEmail = document.getElementById("btn-share-email");
+  const elBtnShareCopy = document.getElementById("btn-share-copy");
+  const elBtnShareNative = document.getElementById("btn-share-native");
   const elGoMissedPanel = document.getElementById("go-missed-panel");
   const elGoMissedCount = document.getElementById("go-missed-count");
   const elGoMissedList = document.getElementById("go-missed-list");
@@ -60,12 +65,15 @@
   const elArchiveCount = document.getElementById("archive-count");
   const elArchiveTbody = document.getElementById("archive-tbody");
 
+  const PUBLIC_GAME_URL = "https://rbomb22.github.io/Time-Cards/";
+
   // Game State
   const state = {
     mode: "all",
     deck: [],
     pack: [],
     missedCards: [],
+    turnResults: [],
     currentCard: null,
     turn: 1,
     score: 0,
@@ -235,6 +243,7 @@
     const starter = state.deck.pop();
     state.pack = [starter];
     state.missedCards = [];
+    state.turnResults = [];
     state.currentCard = state.deck.pop();
     state.turn = 1;
     state.score = 0;
@@ -437,6 +446,7 @@
 
       state.pack.splice(slotIndex, 0, card);
       state.score += 1;
+      state.turnResults.push(true);
       state.lastAddedId = card.id;
 
       const isLastTurn = state.turn >= TOTAL_TURNS;
@@ -462,6 +472,7 @@
       state.isTransitioning = true;
       playTone("wrong");
       state.missedCards.push(card);
+      state.turnResults.push(false);
 
       const correctSlot = findCorrectSlotIndex(card.year);
       renderMysteryCard(true);
@@ -490,6 +501,30 @@
     }
   }
 
+  function getShareUrl() {
+    const loc = window.location;
+    if (
+      loc.protocol === "file:" ||
+      loc.hostname === "localhost" ||
+      loc.hostname === "127.0.0.1"
+    ) {
+      return PUBLIC_GAME_URL;
+    }
+    return `${loc.origin}${loc.pathname}`;
+  }
+
+  function buildShareMessage() {
+    const rank = getRankTitle(state.score);
+    const grid = state.turnResults.map((ok) => (ok ? "🟩" : "🟥")).join("");
+    const url = getShareUrl();
+    return {
+      subject: `Time Cards: I scored ${state.score}/${TOTAL_TURNS} (${rank})!`,
+      grid,
+      url,
+      text: `⏳ Time Cards — ${state.score}/${TOTAL_TURNS} (${rank})\n${grid}\nCan you beat my score? Play here: ${url}`,
+    };
+  }
+
   function openGameOver(isNewBest) {
     const best = getBestScore(state.mode);
     const pct = Math.round((state.score / TOTAL_TURNS) * 100);
@@ -501,6 +536,13 @@
 
     elGoRankTitle.textContent = getRankTitle(state.score);
     elGoRankSub.textContent = `${pct}% accuracy across ${TOTAL_TURNS} turns`;
+
+    const share = buildShareMessage();
+    elGoShareGrid.textContent = share.grid;
+    elBtnShareWhatsapp.href = `https://wa.me/?text=${encodeURIComponent(share.text)}`;
+    elBtnShareEmail.href = `mailto:?subject=${encodeURIComponent(share.subject)}&body=${encodeURIComponent(share.text)}`;
+    elBtnShareCopy.textContent = "Copy Result";
+    elBtnShareNative.hidden = typeof navigator.share !== "function";
 
     if (state.missedCards.length === 0) {
       elGoMissedPanel.hidden = true;
@@ -630,6 +672,41 @@
 
   elBtnRestart.addEventListener("click", startNewGame);
   elGoPlayAgain.addEventListener("click", startNewGame);
+
+  elBtnShareCopy.addEventListener("click", async () => {
+    const { text } = buildShareMessage();
+    try {
+      await navigator.clipboard.writeText(text);
+      elBtnShareCopy.textContent = "✓ Copied!";
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      elBtnShareCopy.textContent = "✓ Copied!";
+    }
+    setTimeout(() => {
+      elBtnShareCopy.textContent = "Copy Result";
+    }, 2000);
+  });
+
+  elBtnShareNative.addEventListener("click", async () => {
+    if (typeof navigator.share !== "function") return;
+    const share = buildShareMessage();
+    try {
+      await navigator.share({
+        title: share.subject,
+        text: share.text,
+        url: share.url,
+      });
+    } catch {
+      // User dismissed native share sheet
+    }
+  });
 
   elBtnSound.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
