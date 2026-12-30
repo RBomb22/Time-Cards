@@ -106,11 +106,12 @@
   }
 
   function getRankTitle(score) {
-    if (score === TOTAL_TURNS) return "Grand Historian";
-    if (score >= 12) return "Master Archivist";
-    if (score >= 9) return "Time Traveler";
-    if (score >= 6) return "History Buff";
-    return "Apprentice Scribe";
+    if (score >= 15) return "History Expert";
+    if (score >= 13) return "Master Historian";
+    if (score >= 10) return "History Professor";
+    if (score >= 7) return "History Buff";
+    if (score >= 4) return "History Student";
+    return "History Novice";
   }
 
   function playTone(type) {

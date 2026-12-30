@@ -7,7 +7,7 @@ $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
 
-Write-Host "Chronicle History Game running at http://localhost:$Port/" -ForegroundColor Green
+Write-Host "Time Cards running at http://localhost:$Port/" -ForegroundColor Green
 Write-Host "Press Ctrl+C to stop."
 
 $mimeTypes = @{

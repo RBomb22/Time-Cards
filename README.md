@@ -1,6 +1,6 @@
-# ⏳ Chronicle — History & Inventions Timeline Game
+# ⏳ Time Cards — History & Inventions Timeline Game
 
-A zero-dependency web card game featuring **1,000 curated historic events and inventions** spanning **2000 BC to 2026**.
+A zero-dependency web card game featuring curated **major historic events and landmark inventions** spanning **2000 BC to 2026**.
 
 ## How to Play
 
