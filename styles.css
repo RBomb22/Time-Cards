@@ -1145,8 +1145,347 @@ kbd {
     width: 92px;
     min-width: 92px;
   }
+}
+
+/* iPhone & Vertical Mobile Layout */
+@media (max-width: 600px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100dvh;
+    touch-action: manipulation;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Compact 2-row iPhone header */
+  .topbar {
+    padding: 8px 12px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .brand {
+    gap: 8px;
+    order: 1;
+  }
+
+  .brand-emblem {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.08rem;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .topbar-actions {
+    order: 2;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .mode-select-wrap {
+    display: none;
+  }
+
+  .topbar-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    border-radius: 8px;
+  }
+
+  .topbar-actions .btn--icon {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+  }
+
+  .topbar-stats {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .stat-pill {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 5px 4px;
+    border-radius: 10px;
+  }
+
+  .stat-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+  }
+
+  .stat-value {
+    font-size: 0.86rem;
+  }
+
+  /* Compact main stage so mystery card + timeline both fit on screen */
+  .stage {
+    padding: 8px 10px 12px;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .feedback-banner {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    border-radius: 8px;
+  }
+
+  .mystery-section {
+    gap: 6px;
+  }
+
+  .mystery-prompt {
+    display: none;
+  }
+
+  .card--mystery {
+    max-width: 100%;
+    padding: 12px 14px 10px;
+    border-radius: 12px;
+  }
+
+  .card--mystery .card-top {
+    margin-bottom: 6px;
+  }
+
+  .card--mystery .card-year-seal {
+    margin: 0 0 6px;
+    padding: 3px 12px;
+    font-size: 0.96rem;
+  }
+
+  .card--mystery .card-title {
+    font-size: 1.06rem;
+    margin-bottom: 5px;
+  }
+
+  .card--mystery .card-summary {
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .card-drag-hint {
+    display: none;
+  }
+
+  /* Timeline section */
+  .timeline-section {
+    padding: 10px 10px 12px;
+    border-radius: 14px;
+    min-height: 230px;
+    flex: 1;
+  }
+
+  .timeline-header {
+    margin-bottom: 6px;
+  }
+
+  .timeline-meta {
+    gap: 6px;
+  }
+
+  .timeline-meta h3 {
+    font-size: 0.94rem;
+  }
+
+  .timeline-span {
+    font-size: 0.74rem;
+    margin-left: 4px;
+  }
+
+  .timeline-order-hint {
+    font-size: 0.68rem;
+  }
+
+  .timeline-nav {
+    display: none;
+  }
+
+  .timeline-viewport {
+    padding: 10px 4px 10px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+
+  .timeline-track {
+    gap: 8px;
+    padding: 2px 6px;
+  }
+
+  .card--placed {
+    width: 152px;
+    min-width: 152px;
+    padding: 10px 10px 9px;
+    border-radius: 12px;
+  }
+
+  .card--placed .card-top {
+    margin-bottom: 6px;
+    gap: 4px;
+  }
+
+  .badge {
+    padding: 2px 6px;
+    font-size: 0.58rem;
+  }
+
+  .card--placed .card-year-seal {
+    font-size: 0.88rem;
+    padding: 3px 10px;
+    margin: 0 0 6px;
+  }
+
+  .card--placed .card-title {
+    font-size: 0.88rem;
+    line-height: 1.2;
+    margin-bottom: 5px;
+  }
+
+  .card--placed .card-summary {
+    font-size: 0.7rem;
+    line-height: 1.3;
+    -webkit-line-clamp: 3;
+  }
+
+  .place-slot {
+    width: 78px;
+    min-width: 78px;
+    min-height: 175px;
+    padding: 8px 5px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .slot-plus {
+    width: 28px;
+    height: 28px;
+    font-size: 1.05rem;
+  }
+
+  .slot-label {
+    font-size: 0.66rem;
+  }
+
+  .slot-range {
+    font-size: 0.64rem;
+  }
+
+  /* Modals fit cleanly on iPhone */
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal {
+    max-height: 92dvh;
+    border-radius: 16px;
+    overflow-y: auto;
+  }
+
+  .modal--archive {
+    height: 90dvh;
+  }
+
+  .modal-header {
+    padding: 14px 16px 10px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.25rem;
+  }
 
   .gameover-scores {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 12px 14px 6px;
+  }
+
+  .score-box {
+    padding: 8px 6px;
+  }
+
+  .score-box-label {
+    font-size: 0.6rem;
+  }
+
+  .score-box-val {
+    font-size: 1.22rem;
+  }
+
+  .rank-banner,
+  .share-panel,
+  .missed-card-panel {
+    margin: 8px 14px 2px;
+    padding: 10px 12px;
+  }
+
+  .share-grid {
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .recap-section {
+    padding: 6px 14px 10px;
+  }
+
+  .recap-list {
+    max-height: 140px;
+  }
+
+  .recap-item {
+    padding: 6px 10px;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+
+  .recap-year {
+    min-width: 60px;
+  }
+
+  .modal-actions {
+    padding: 10px 14px 14px;
+  }
+
+  .archive-controls {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .archive-input,
+  .archive-select {
+    font-size: 16px;
+    width: 100%;
+  }
+
+  .archive-table-wrap {
+    padding: 0 12px 14px;
   }
 }
