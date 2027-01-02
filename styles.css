@@ -370,6 +370,9 @@ kbd {
   border: 2px solid var(--gold);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 28px rgba(216, 173, 94, 0.18);
   animation: cardDealIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .card--mystery:active {
@@ -377,8 +380,19 @@ kbd {
 }
 
 .card--mystery.is-dragging {
-  opacity: 0.55;
+  opacity: 0.32;
   transform: scale(0.96);
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  margin: 0;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--gold-bright), 0 0 32px rgba(216, 173, 94, 0.38);
+  transform: rotate(-1.5deg) scale(1.03);
+  transition: transform 0.08s ease;
+  opacity: 0.96;
 }
 
 .card--mystery.is-shake {

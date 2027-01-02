@@ -650,19 +650,181 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Event Listeners
-  elMysteryCard.addEventListener("dragstart", (e) => {
-    if (state.isGameOver || state.isTransitioning) {
-      e.preventDefault();
+  // Smooth Pointer Drag-and-Drop (works on desktop mouse AND iPhone/touch screens)
+  const drag = {
+    active: false,
+    started: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    offsetX: 0,
+    offsetY: 0,
+    ghost: null,
+    hoveredSlotIndex: null,
+    autoScrollRaf: null,
+    lastClientX: 0,
+    lastClientY: 0,
+  };
+
+  function clearSlotDragHighlights() {
+    elTimelineTrack.querySelectorAll(".place-slot.is-drag-over").forEach((el) => {
+      el.classList.remove("is-drag-over");
+    });
+  }
+
+  function findSlotAtPoint(clientX, clientY) {
+    const vpRect = elTimelineViewport.getBoundingClientRect();
+    // Generous vertical margin around the timeline viewport so dropping feels forgiving
+    if (clientY < vpRect.top - 50 || clientY > vpRect.bottom + 50) {
+      return null;
+    }
+
+    const slots = Array.from(elTimelineTrack.querySelectorAll(".place-slot"));
+    let bestSlot = null;
+    let bestDist = Infinity;
+
+    for (const slot of slots) {
+      const r = slot.getBoundingClientRect();
+      // Skip slots scrolled completely out of view
+      if (r.right < vpRect.left - 20 || r.left > vpRect.right + 20) continue;
+
+      // Direct hit inside expanded slot box
+      if (
+        clientX >= r.left - 18 &&
+        clientX <= r.right + 18 &&
+        clientY >= r.top - 30 &&
+        clientY <= r.bottom + 30
+      ) {
+        const cx = (r.left + r.right) / 2;
+        const dist = Math.abs(clientX - cx);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestSlot = slot;
+        }
+      }
+    }
+
+    return bestSlot ? parseInt(bestSlot.dataset.slotIndex, 10) : null;
+  }
+
+  function updateAutoScroll() {
+    if (!drag.active || !drag.started) {
+      drag.autoScrollRaf = null;
       return;
     }
-    elMysteryCard.classList.add("is-dragging");
-    e.dataTransfer.effectAllowed = "move";
-    e.dataTransfer.setData("text/plain", "mystery-card");
+    const vpRect = elTimelineViewport.getBoundingClientRect();
+    const edge = 64;
+    if (drag.lastClientY >= vpRect.top - 40 && drag.lastClientY <= vpRect.bottom + 40) {
+      if (drag.lastClientX < vpRect.left + edge) {
+        elTimelineViewport.scrollLeft -= 9;
+      } else if (drag.lastClientX > vpRect.right - edge) {
+        elTimelineViewport.scrollLeft += 9;
+      }
+    }
+    const slotIdx = findSlotAtPoint(drag.lastClientX, drag.lastClientY);
+    if (slotIdx !== drag.hoveredSlotIndex) {
+      drag.hoveredSlotIndex = slotIdx;
+      clearSlotDragHighlights();
+      if (slotIdx !== null) {
+        const el = elTimelineTrack.querySelector(`[data-slot-index="${slotIdx}"]`);
+        if (el) el.classList.add("is-drag-over");
+      }
+    }
+    drag.autoScrollRaf = requestAnimationFrame(updateAutoScroll);
+  }
+
+  function cleanupDrag() {
+    if (drag.autoScrollRaf) {
+      cancelAnimationFrame(drag.autoScrollRaf);
+      drag.autoScrollRaf = null;
+    }
+    if (drag.ghost) {
+      drag.ghost.remove();
+      drag.ghost = null;
+    }
+    elMysteryCard.classList.remove("is-dragging");
+    clearSlotDragHighlights();
+    drag.active = false;
+    drag.started = false;
+    drag.pointerId = null;
+    drag.hoveredSlotIndex = null;
+  }
+
+  elMysteryCard.setAttribute("draggable", "false");
+
+  elMysteryCard.addEventListener("pointerdown", (e) => {
+    if (state.isGameOver || state.isTransitioning || !state.currentCard) return;
+    if (e.button !== undefined && e.button !== 0) return;
+
+    const rect = elMysteryCard.getBoundingClientRect();
+    drag.active = true;
+    drag.started = false;
+    drag.pointerId = e.pointerId;
+    drag.startX = e.clientX;
+    drag.startY = e.clientY;
+    drag.offsetX = e.clientX - rect.left;
+    drag.offsetY = e.clientY - rect.top;
+    drag.lastClientX = e.clientX;
+    drag.lastClientY = e.clientY;
+
+    try {
+      elMysteryCard.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture isn't available
+    }
   });
 
-  elMysteryCard.addEventListener("dragend", () => {
-    elMysteryCard.classList.remove("is-dragging");
+  elMysteryCard.addEventListener("pointermove", (e) => {
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+
+    drag.lastClientX = e.clientX;
+    drag.lastClientY = e.clientY;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (!drag.started) {
+      if (Math.hypot(dx, dy) < 6) return;
+      drag.started = true;
+
+      const rect = elMysteryCard.getBoundingClientRect();
+      const ghost = elMysteryCard.cloneNode(true);
+      ghost.removeAttribute("id");
+      ghost.classList.add("drag-ghost");
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.left = `${e.clientX - drag.offsetX}px`;
+      ghost.style.top = `${e.clientY - drag.offsetY}px`;
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+
+      elMysteryCard.classList.add("is-dragging");
+      drag.autoScrollRaf = requestAnimationFrame(updateAutoScroll);
+    }
+
+    if (drag.ghost) {
+      drag.ghost.style.left = `${e.clientX - drag.offsetX}px`;
+      drag.ghost.style.top = `${e.clientY - drag.offsetY}px`;
+    }
+  });
+
+  elMysteryCard.addEventListener("pointerup", (e) => {
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+
+    const dropSlot = drag.started ? findSlotAtPoint(e.clientX, e.clientY) : null;
+    try {
+      elMysteryCard.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore
+    }
+    cleanupDrag();
+
+    if (dropSlot !== null) {
+      handlePlacement(dropSlot);
+    }
+  });
+
+  elMysteryCard.addEventListener("pointercancel", () => {
+    if (drag.active) cleanupDrag();
   });
 
   elModeSelect.addEventListener("change", () => {
